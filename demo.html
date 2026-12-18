@@ -3,20 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Final demo</title>
+  <title>Spotify All-Time Wrapped: Final Demo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final Demo</a></p>
 
-<h1>Final demo</h1>
+<h1>Final Demo</h1>
 
-<p>When the program starts, the Pico reads the arm's angle about 20 times a second and sets the fan's power in proportion to how far the arm is from 45 degrees. Success looks like the arm rising on its own and staying near 45 degrees with nobody touching it.</p>
+<p>The program runs in Google Colab.</p>
+<p>The user runs Cells 1-4 to set up the classes and functions needed to produce the cards and graphs.</p>
+<p>In Cell 5, the user uploads their Spotify streaming history files. The program cleans the data and generates summary statistics for it.</p>
+<p>Cell 6 uses the generated statistics and displays them in cards and graphs. .png files of these cards and graphs can be downloaded from left-hand sidebar > Files (Folder Icon) > wrapped_cards.</p>
 
-<!-- To add a video, upload the .mp4 to the media folder and put its name in src.
-     Or upload it to YouTube as Unlisted, click Share, then Embed, and paste that code here instead. -->
-<video src="media/final-demo.mp4" controls width="560"></video>
+<p><a href="spotify_wrapped.ipynb">spotify_wrapped.ipynb</a></p>
+
+<h2>Cards</h2>
+
+<h3>Summary Card</h3>
+<img src="media/wrapped_card.png" width="300">
+
+<h3>Top 5 Artists</h3>
+<img src="media/artist_card.png" width="300">
+
+<h3>Top 5 Songs</h3>
+<img src="media/song_card.png" width="300">
+
+<h3>Top 5 Albums</h3>
+<img src="media/album_card.png" width="300">
+
+<h3>Late Night Streaming</h3>
+<img src="media/late_night_card.png" width="300">
+
+<h3>Top Artist of Each Month</h3>
+<img src="media/monthly_artist_card.png" width="300">
+
+<h3>Top Song of Each Month</h3>
+<img src="media/monthly_song_card.png" width="300">
+
+<h3>Top Album of Each Month</h3>
+<img src="media/monthly_album_card.png" width="300">
+
+<h2>Charts</h2>
+
+<h3>Top 10 Artists</h3>
+<img src="media/top_artists.png" width="600">
+
+<h3>Top 10 Songs</h3>
+<img src="media/top_songs.png" width="600">
+
+<h3>Top 10 Albums</h3>
+<img src="media/top_albums.png" width="600">
+
+<h3>Streams By Month</h3>
+<img src="media/monthly_total.png" width="600">
+
+<h3>Top 5 Artists, Month by Month</h3>
+<img src="media/monthly_top_artists.png" width="600">
+
+<h3>Top 5 Songs, Month by Month</h3>
+<img src="media/monthly_top_songs.png" width="600">
+
+<h3>Top 5 Albums, Month by Month</h3>
+<img src="media/monthly_top_albums.png" width="600">
+
+<h3>When You Listen: Weekday and Hour</h3>
+<img src="media/listening_heatmap.png" width="600">
+
+<h3>When You Listen: Month and Year</h3>
+<img src="media/year_month_heatmap.png" width="600">
+
+<h3>New Artists Discovered Each Month</h3>
+<img src="media/new_artists.png" width="600">
+
+<h3>New Songs Discovered Each Month</h3>
+<img src="media/new_songs.png" width="600">
+
+<h3>New Albums Discovered Each Month</h3>
+<img src="media/new_albums.png" width="600">
 
 </body>
 </html>

@@ -3,27 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Hover: Components</title>
+  <title>Spotify All-Time Wrapped: Components</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final demo</a></p>
+<p><a href="index.html">Overview</a> | <a href="components.html">Components</a> | <a href="demo.html">Final Demo</a></p>
 
 <h1>Components</h1>
 
-<h2>Potentiometer angle sensor</h2>
+<p>The program is six code cells in a Google Colab notebook.</p>
 
-<p>A potentiometer at the pivot measures the arm's angle. The Pico reads it on pin GP26 as a number from 0 to 65535. We recorded the reading with the arm at 0 and at 90 degrees, and convert between the two. To test it, we held the arm at -60, 0, and 60 degrees and checked the angle printed in Thonny.</p>
+<video src="media/demovideo.mov" controls width="560"></video>
 
-<img src="media/pot-mount.jpg" alt="The stand clamped under a lab bench with the arm hanging free." width="300">
-<img src="media/pot-wire-signal.jpg" alt="A jumper from the potentiometer's center pin to GP26." width="300">
+<h2>Spotify Extended Streaming History Dataset</h2>
 
-<h2>Transistor switch</h2>
+<p>Users that request their "Extended Streaming History" from Spotify recieve one JSON file of data for each year that they have had Spotify.</p>
+<p>The files contain information for each time a song was streamed. For each stream, there is information on the name of the song/artist/album, when the stream ended, and the number of milliseconds of the song that was played.</p>
+<p>My Extended Streaming History was used to test the program. It contains data from late 2024 to late 2026.</p>
 
-<p>The motor needs more current than a Pico pin can supply, so a transistor switches it on and off for the Pico. We tested the transistor on an LED first: the LED blinks once a second, driven only through the transistor.</p>
+<p>Example Data for a Stream: </p>
+<pre>{
+  "ts": "2024-12-31T17:37:01Z",
+  "ms_played": 252773,
+  "master_metadata_track_name": "Rhiannon",
+  "master_metadata_album_artist_name": "Fleetwood Mac",
+  "master_metadata_album_album_name": "Fleetwood Mac",
+  ...
+}</pre>
 
-<img src="media/transistor-step3-led.jpg" alt="The transistor test circuit, with the LED between the emitter and the negative rail." width="400">
+<h2>Cell 1: Setup and Settings</h2>
+
+<p><b>Goal:</b> Load the necessary libraries, set up necessary constants, and allow the user change the default time zone if needed.</p>
+<ul>
+  <li><b>Libraries/Functions:</b> <code>json</code> is needed to read Spotify's .json files, <code>datetime</code> and <code>ZoneInfo</code> is needed to read the timestamps written for each stream in the user's listening history and convert them to the listener's time zone, <code>numpy</code> is needed to build grids to create heatmaps, and <code>matplotlib</code> is needed to create each card.</li>
+  <li><b>Settings:</b> User can change/set the <code>TIMEZONE</code> to their timezone to match the timezone in Spotify's files to the user's timezone. Default is currently "America/New_York."</li>
+  <li><b>Constants:</b> Sets default card colors, the weekday names, and a list of hour labels ("12 AM" to "11 PM"), which are later used in the code.</li>
+</ul>
+
+<h2>Cell 2: Functions to Upload/Clean Spotify Data</h2>
+
+<p><b>Goal:</b> Turn the raw Spotify files into a clean list of plays.</p>
+<ul>
+  <li><code>clean_title</code> removes remaster tags, so a stream for "Drive - 2017 Remaster" counts as a stream for "Drive".</li>
+  <li><code>read_files</code> loops over the uploaded files and joins the rows of every audio .json file into one list.</li>
+  <li><code>clean_data</code> sorts the streaming data into chronological order, skips data for podcasts and duplicate rows, converts data on listening time to the listener's time zone, and keeps fields that are needed for later functions.</li>
+  <li><code>add_to</code> is used to to count instances of a key in a dictionary. The counter starts at 0 if the key is new.</li>
+  <li><code>top_items</code> sorts a dictionary by value and keeps n entries that have the highest values.</li>
+  <li><code>shorten</code> shortens long song/artist/album names so they fit on the cards.</li>
+</ul>
+
+<h2>Cell 3: Class/Functions for Data Analysis</h2>
+
+<p><b>Goal:</b> hold the plays and answer every question about them, without drawing anything.</p>
+<ul>
+  <li><b>Setup:</b> <code>__init__</code> keeps only the plays that count as streams, and <code>all_months</code> builds a list of every month from the first stream to the last with a while loop, so charts have no gaps.</li>
+  <li><b>Names:</b> <code>key_of</code> and <code>label_of</code> decide what identifies a song (title and artist), an album (album and artist), or an artist, and how it is shown.</li>
+  <li><b>Counting:</b> <code>count_by</code>, <code>top</code>, <code>unique</code> and <code>monthly_streams</code> count streams of a song/artist/album with dictionaries, find the top items, count the number of unique items, and count number of streams per month.</li>
+  <li><b>Totals and Habits:</b> <code>total_hours</code>, <code>top_listening_day</code>, <code>longest_streak</code>, <code>day_hour_streams</code>, <code>peak_time</code> and <code>peak_weekday_and_hour</code> find the total listening time in hours, the day with the most listening time, the longest streak of days that the user listened to music, and the weekday and hours when the user listened to music the most.</li>
+  <li><b>Card Details:</b> <code>artist_details</code>, <code>song_details</code> and <code>album_top_songs</code> collect the first and last dates, streams, days listened and top songs for the cards. <code>top_each_month</code> finds the top song/artist/album of every month, and <code>monthly_discoveries</code> counts the song/artist/album heard for the first time each month.</li>
+</ul>
+
+<h2>Cell 4: Class/Functions to Display Data in Cards/Graphs</h2>
+
+<p><b>Goal:</b> turn the answers into pictures. <code>WrappedReport</code> inherits from <code>StreamingHistory</code>, so it can use all of its methods and only adds the drawing.</p>
+<ul>
+  <li><b>Helper Functions:</b> <code>savefigure</code> saves each figure as a .png and shows it, <code>month_ticks</code> labels the months on an axis, <code>new_card</code> creates a blank card to display statistics, <code>write</code> puts text on cards, and <code>detail_card</code> creates a card with a numbered list of items with room for several details under each item.</li>
+  <li><b>Summary:</b> <code>wrapped_card</code> lists all summary statistics.</li>
+  <li><b>Top 5 Cards:</b> <code>artist_card</code>, <code>song_card</code> and <code>album_card</code> use <code>detail_card</code>. <code>monthly_top_card</code> lists the top song/artist/album of every month, and <code>late_night_card</code> lists the top songs/artists/albums streamed between 12 am and 5 am.</li>
+  <li><b>Charts:</b> <code>plot_top</code> creates bar chart of streaming for the user's top 10 songs/artists/albums, <code>plot_monthly_total</code> plots number of streams per month, <code>plot_monthly_top</code> plots monthly streams for the user's top 5 songs/artists/albums, <code>plot_heatmap</code> creates a heatmap of the number of streams for each weekday and hour, <code>plot_year_month_heatmap</code> creates a heatmap of the streams in every month that there is listening history for and <code>plot_discoveries</code> creates a bar chart of the number of new songs/artists/albums the user listened to each month.</li>
+  <li><b><code>make_all_cards</code></b>: is used to create all of the cards/charts.</li>
+</ul>
+
+<h2>Cell 5: Upload Your Spotify Listening Files</h2>
+
+<p><b>Goal:</b> User is prompted to upload all of their Spotify extended streaming history files. After they are uploaded, Python reads and cleans the files, and build the <code>WrappedReport</code>.</p>
+
+<h2>Cell 6: Create/Save All Cards/Graphs to Wrapped_Cards Folder in Directory</h2>
+
+<p><b>Goal:</b> <code>history.make_all_cards()</code>, creates every card/graph and saves it in the <code>wrapped_cards</code> folder.</p>
 
 </body>
 </html>
